@@ -1,0 +1,726 @@
+
+:root {
+  --teal:        #5dc8a6;   /* the green-teal colour used all over the design  */
+  --teal-dark:   #42b08e;   /* a darker teal used for hover states              */
+  --teal-light:  #e8f8f3;   /* a very light teal for subtle backgrounds         */
+  --text-dark:   #1a1a2e;   /* near-black used for headings                     */
+  --text-mid:    rgb(102, 102, 102);   /* medium grey used for paragraph text              */
+  --white:       #ffffff;   /* pure white                                        */
+  --bg:          #ffffff;   /* page background colour                           */
+  --grey-light:  #f0f0f0;   /* light grey for the blob and decorative shapes    */
+  --grey-mid:    #d8d8d8;   /* medium grey for the rect decorations             */
+  --dot-color:   #a8dece;   /* muted teal for the dot grid                      */
+
+  --font-display: 'Bebas Neue', cursive;    /* big bold heading font  */
+  --font-body:    'DM Sans', sans-serif;    /* clean readable body font */
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* <body> = everything visible on the page */
+body {
+  font-family: var(--font-body);
+  
+  background-color: var(--bg);   /* white background for the whole page */
+  color: var(--text-dark);       /* default text colour for the whole page */
+  min-height: 100vh;
+  /*
+    min-height: 100vh  means the page is at LEAST as tall as the viewport (screen)
+    vh = viewport height. 100vh = 100% of the screen height
+    "min-" means it can grow taller if content is longer
+  */
+  display: flex;
+  flex-direction: column;
+  /*
+    display: flex turns <body> into a FLEX CONTAINER
+    flex-direction: column stacks children (header, main, footer) top-to-bottom
+    Flexbox is the modern way to layout things — much easier than old float/position tricks
+  */
+  overflow-x: hidden;
+  /* Prevent horizontal scrollbar if anything accidentally overflows the screen width */
+  position: relative;
+  /* position: relative lets child elements use position: absolute relative to body */
+}
+
+
+/* ----------------------------------------------------------------
+   TOP ACCENT BAR
+   id="top-bar" → selected with  #top-bar
+---------------------------------------------------------------- */
+#top-bar {
+  width: 100%;        /* stretch full width of the screen */
+  height: 5px;        /* very thin bar */
+  background: linear-gradient(90deg, var(--teal), var(--teal-dark));
+  /*
+    linear-gradient() creates a smooth colour transition
+    90deg = horizontal (left to right)
+    starts at --teal (#5dc8a6), ends at --teal-dark (#42b08e)
+  */
+  position: fixed;
+  /*
+    position: fixed  = the element stays stuck to the same spot even when you scroll
+    Used for navbars, top bars, floating buttons
+    You then position it with top/left/right/bottom
+  */
+  top: 0;    /* stick it to the very top of the screen */
+  left: 0;   /* start from the left edge */
+  z-index: 100;
+  /*
+    z-index controls the STACKING ORDER (what appears on top of what)
+    Higher number = appears in FRONT
+    100 is high enough to stay above all other elements
+  */
+}
+
+
+/* ----------------------------------------------------------------
+   NAVBAR
+   id="navbar" → selected with  #navbar
+---------------------------------------------------------------- */
+#navbar {
+  display: flex;
+  /*
+    display: flex turns this into a flex container
+    Its children (logo and nav) will line up side by side by default
+  */
+  align-items: center;
+  /* align-items: center = vertically centre the logo and nav links */
+  justify-content: space-between;
+  /*
+    justify-content: space-between = push logo to far LEFT, nav to far RIGHT
+    Other options:
+      flex-start   = both on the left
+      center       = both in the middle
+      space-around = equal space around each item
+  */
+  padding: 28px 80px;
+  /*
+    padding shorthand:  top/bottom = 28px,  left/right = 80px
+    padding adds SPACE INSIDE the element (between the edge and the content)
+    margin adds space OUTSIDE the element
+  */
+  position: relative;
+  z-index: 10;
+  /* z-index: 10 keeps navbar above background elements but below any modals */
+
+  animation: fadeDown 0.6s ease both;
+  /*
+    animation runs a @keyframes animation called "fadeDown"
+    0.6s    = takes 0.6 seconds to complete
+    ease    = starts fast, slows down at the end (natural feeling)
+    both    = applies the start-state BEFORE the animation runs
+    (The @keyframes fadeDown is defined at the bottom of this file)
+  */
+}
+
+/* The logo link — id="logo" → #logo */
+#logo {
+  font-family: var(--font-body);
+  font-size: 1.1rem;
+  /*
+    rem = relative to the root font size (usually 16px)
+    1.1rem = 1.1 × 16 = 17.6px
+    rem is better than px for accessibility — it respects the user's browser font size setting
+  */
+  font-weight: 700;    /* bold (400 = normal, 700 = bold, 900 = black/extra bold) */
+  color: var(--teal);  /* the logo is teal coloured */
+  text-decoration: none;
+  /* text-decoration: none removes the blue underline that links have by default */
+  letter-spacing: -0.01em;
+  /* slightly tighter letter spacing — makes the logo look more refined */
+}
+
+/* The <nav> element — id="nav-links" → #nav-links */
+#nav-links {
+  display: flex;    /* line up the links side by side */
+  gap: 40px;
+  /*
+    gap sets the space BETWEEN flex or grid children
+    40px gap between each nav link
+    Much cleaner than adding margin to each individual link
+  */
+}
+
+/* ALL nav links share this class → .nav-link */
+.nav-link {
+  font-size: 0.95rem;
+  font-weight: 500;          /* medium weight — not bold, not thin */
+  color: var(--text-mid);    /* medium grey by default */
+  text-decoration: none;     /* remove underline */
+  transition: color 0.2s, font-weight 0.2s;
+  /*
+    transition makes property changes ANIMATE SMOOTHLY instead of jumping
+    "color 0.2s" = colour change takes 0.2 seconds
+    Without transition, hovering would instantly change colour — jarring
+  */
+}
+
+/* The ACTIVE link (current page) — class="nav-link active" → .active */
+.active {
+  color: var(--text-dark);  /* darker colour for the active page */
+  font-weight: 700;         /* bolder to show it's selected */
+}
+
+/* Hover state — when the mouse hovers over any .nav-link */
+.nav-link:hover {
+  color: var(--text-dark);
+  /*
+    :hover is a PSEUDO-CLASS — it applies styles only when the user hovers
+    Other pseudo-classes:  :focus  :active  :visited  :first-child  :nth-child()
+  */
+}
+
+
+/* ----------------------------------------------------------------
+   HERO SECTION
+   id="hero" → #hero
+---------------------------------------------------------------- */
+#hero {
+  flex: 1;
+  /*
+    flex: 1 tells this element to GROW and fill all available vertical space
+    Since body is a flex column (header + main + footer),
+    flex: 1 on main means it expands to fill the space between navbar and footer
+  */
+  display: flex;              /* make hero a flex container too */
+  align-items: center;        /* vertically centre left and right columns */
+  justify-content: space-between;   /* push left column left, right column right */
+  padding: 40px 80px;
+  gap: 40px;                  /* space between left and right columns */
+  position: relative;
+  z-index: 1;
+
+  animation: fadeUp 0.7s 0.1s ease both;
+  /*
+    0.7s = duration
+    0.1s = delay (wait 0.1 second before starting)
+    This creates a staggered feel: navbar fades in first, then hero
+  */
+}
+
+
+/* ----------------------------------------------------------------
+   HERO LEFT COLUMN  (text content)
+   id="hero-left" → #hero-left
+---------------------------------------------------------------- */
+#hero-left {
+  flex: 1;
+  /*
+    flex: 1 means "take up 1 share of the available space"
+    Both #hero-left and #hero-right have flex: 1
+    So they split the space 50/50
+  */
+  max-width: 520px;
+  /* max-width: no wider than 520px even if more space is available */
+}
+
+/* The big heading */
+#hero-heading {
+  font-family: var(--font-display);   /* Bebas Neue — the tall bold font */
+  font-size: clamp(3rem, 5vw, 5rem);
+  /*
+    clamp(min, preferred, max) = responsive font size
+    minimum:   3rem  (never smaller than this)
+    preferred: 5vw   (5% of viewport width — scales with screen size)
+    maximum:   5rem  (never bigger than this)
+    This means the heading grows and shrinks with the screen automatically
+    vw = viewport width units (100vw = full screen width)
+  */
+  line-height: 1.0;
+  /* line-height controls the space between lines. 1.0 = very tight (no extra space) */
+  color: var(--text-dark);
+  letter-spacing: 0.01em;
+  margin-bottom: 24px;
+  /* margin-bottom = space BELOW the heading, pushing the paragraph down */
+}
+
+/* The teal "EXCLUSIVE" word — class="teal-word" → .teal-word */
+.teal-word {
+  color: var(--teal);   /* override the dark colour with teal for just this word */
+}
+
+/* The paragraph text */
+#hero-paragraph {
+  font-size: 1rem;         /* 16px — comfortable reading size */
+  line-height: 1.75;
+  /* line-height: 1.75 = 1.75× the font size between lines. More space = easier to read */
+  color: var(--text-mid);  /* medium grey — softer than the heading */
+  max-width: 400px;        /* limit paragraph width for better readability */
+  margin-bottom: 36px;     /* space below paragraph, above the button */
+}
+
+/* <strong> inside the paragraph */
+#hero-paragraph strong {
+  color: var(--text-dark);
+  /*
+    This selector = "any <strong> that is INSIDE #hero-paragraph"
+    The space between two selectors means "descendant of"
+    #hero-paragraph strong { } ← <strong> anywhere inside #hero-paragraph
+  */
+}
+
+/* The "Start now" button */
+#start-button {
+  display: inline-flex;
+  /*
+    inline-flex = like flex but doesn't stretch to full width
+    The button is only as wide as its content (icon + text)
+    display: flex would make it full-width (like a block element)
+  */
+  align-items: center;    /* vertically centre the icon and text */
+  gap: 10px;              /* space between the WhatsApp icon and "Start now" text */
+
+  background-color: var(--teal);    /* green-teal background */
+  color: var(--white);              /* white icon and text */
+  text-decoration: none;            /* remove link underline */
+
+  font-size: 1rem;
+  font-weight: 600;
+
+  padding: 14px 28px;
+  /*
+    padding: top/bottom = 14px,  left/right = 28px
+    This creates the button's internal spacing (the "fat" look)
+  */
+  border-radius: 10px;
+  /*
+    border-radius rounds the corners
+    0px = sharp corners (rectangle)
+    50% = fully round (circle / pill)
+    10px = slightly rounded — looks like a modern button
+  */
+
+  box-shadow: 0 6px 20px rgba(93, 200, 166, 0.35);
+  /*
+    box-shadow adds a shadow under the button
+    Format: x-offset  y-offset  blur  colour
+    0        = no horizontal offset (shadow directly below)
+    6px      = shadow is 6px below the button
+    20px     = blur radius (how spread out / soft the shadow is)
+    rgba()   = colour with transparency. rgba(r, g, b, alpha)
+    alpha    = 0 (invisible) to 1 (fully opaque). 0.35 = 35% opacity
+  */
+
+  transition: background-color 0.25s, transform 0.2s, box-shadow 0.25s;
+  /* Smooth transitions for hover effects */
+}
+
+/* Button hover state */
+#start-button:hover {
+  background-color: var(--teal-dark);      /* slightly darker teal when hovered */
+  transform: translateY(-2px);
+  /*
+    transform: translateY(-2px) moves the element 2px UPWARD
+    Negative Y = up.  Positive Y = down.
+    Combined with transition, this creates a "lift" animation on hover
+  */
+  box-shadow: 0 10px 28px rgba(93, 200, 166, 0.45);
+  /* Bigger, darker shadow when lifted — reinforces the lift effect */
+}
+
+/* Button pressed state */
+#start-button:active {
+  /*
+    :active = applies while the user is CLICKING (mouse button held down)
+  */
+  transform: translateY(0);       /* button drops back to normal position */
+  box-shadow: 0 4px 12px rgba(93, 200, 166, 0.3);  /* smaller shadow */
+}
+
+/* The WhatsApp icon SVG inside the button */
+#whatsapp-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  /*
+    flex-shrink: 0 means "do not shrink this icon even if space is tight"
+    By default flex children shrink to fit — we don't want the icon to squish
+  */
+}
+
+
+/* ----------------------------------------------------------------
+   HERO RIGHT COLUMN  (illustration)
+   id="hero-right" → #hero-right
+---------------------------------------------------------------- */
+#hero-right {
+  flex: 1;                /* takes equal space as hero-left */
+  position: relative;
+  /*
+    position: relative means:
+    1. The element stays in normal document flow
+    2. Child elements with position: absolute are positioned RELATIVE TO THIS element
+    This is how we position the blob, rects, and circles on top of each other
+  */
+  min-height: 440px;      /* minimum height so the illustration has room */
+  display: flex;
+  align-items: flex-end;
+  /* align-items: flex-end = push children to the BOTTOM of the container */
+  justify-content: center;
+}
+
+/* The large grey blob background shape */
+#blob-shape {
+  position: absolute;
+  /*
+    position: absolute removes the element from normal flow
+    and positions it relative to the nearest positioned ancestor
+    (which is #hero-right, because we gave it position: relative)
+    We then use top/left/right/bottom to place it exactly
+  */
+  width: 420px;
+  height: 400px;
+  background-color: var(--grey-light);   /* light grey fill */
+  border-radius: 60% 40% 55% 45% / 50% 55% 45% 50%;
+  /*
+    border-radius with / notation lets you set DIFFERENT radii for each corner
+    Format: top-left top-right bottom-right bottom-left / same but for vertical
+    This makes the irregular "blob" organic shape instead of a perfect circle
+  */
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  /*
+    left: 50% moves the left edge to the centre of the parent
+    translateX(-50%) shifts it back by half its own width
+    Together these two lines = HORIZONTALLY CENTRED (a common CSS trick)
+  */
+  z-index: 0;   /* send blob to BACK so the figure appears in front of it */
+
+  animation: blobPulse 6s ease-in-out infinite alternate;
+  /*
+    infinite = loop forever
+    alternate = play forward, then play backward, then forward, etc.
+    (The @keyframes blobPulse is defined at the bottom of this file)
+  */
+}
+
+/* ---- Decorative Rectangles ---- */
+
+/* Shared class — all rects get these base styles */
+.deco-rect {
+  position: absolute;       /* positioned relative to #hero-right */
+  background-color: var(--grey-mid);
+  border-radius: 4px;       /* slightly rounded corners */
+  opacity: 0.65;            /* slightly transparent — 65% visible */
+  z-index: 1;               /* above blob, below figure */
+}
+
+/* Each rect has unique size and position */
+#rect-top {
+  width: 90px;
+  height: 20px;
+  top: 15px;
+  right: 15px;
+}
+
+#rect-left {
+  width: 18px;
+  height: 60px;
+  top: 155px;
+  left: 5px;
+}
+
+#rect-right {
+  width: 18px;
+  height: 55px;
+  top: 165px;
+  right: 28px;
+}
+
+/* ---- Figure container ---- */
+#figure-container {
+  position: relative;   /* stays in normal flow AND allows absolute children */
+  z-index: 2;           /* in FRONT of blob (z:0) and rects (z:1) */
+}
+
+/* The <img> of the person */
+#figure-image {
+  height: 420px;
+  width: auto;
+  /*
+    height: fixed height
+    width: auto = browser calculates width automatically to keep aspect ratio
+    (avoids stretching/squishing the image)
+  */
+  object-fit: contain;
+  /*
+    object-fit: contain = scale image to fit within the given dimensions
+    while keeping the original aspect ratio (no cropping)
+    Other values: cover (fills, may crop), fill (stretches, may distort)
+  */
+  display: block;
+  /*
+    display: block removes the small gap that appears below inline images
+    Images are inline by default, causing a mysterious gap at the bottom
+  */
+}
+
+/* ---- Weight circle labels ---- */
+
+/* Shared styles for BOTH weight tags */
+.weight-circle {
+  position: absolute;       /* positioned relative to #hero-right */
+  z-index: 3;               /* in front of everything else */
+
+  background-color: var(--teal);
+  color: var(--white);
+
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  /*
+    border-radius: 50% = a PERFECT CIRCLE
+    Only works when width === height
+  */
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* The 3 lines above centre the "4k" text inside the circle */
+
+  font-size: 0.65rem;
+  font-weight: 700;
+
+  box-shadow: 0 3px 10px rgba(93, 200, 166, 0.4);
+}
+
+/* Unique positions for each weight circle */
+#weight-left {
+  bottom: 150px;
+  left: 70px;
+}
+
+#weight-right {
+  bottom: 110px;
+  right: 68px;
+}
+
+/* ---- Dumbbell rack box (decorative) ---- */
+#rack-box {
+  position: absolute;
+  bottom: 10px;
+  right: 50px;
+  z-index: 1;
+
+  width: 85px;
+  height: 65px;
+  background-color: #b8b8be;    /* medium-grey rack body */
+  border-radius: 4px;
+}
+
+#rack-box::before {
+  /*
+    ::before is a PSEUDO-ELEMENT — it creates a fake element BEFORE the content
+    It only exists in CSS, not in the HTML
+    You MUST set content: '' for it to appear (even if empty)
+    ::after creates a fake element AFTER the content
+    Great for decorative shapes without adding extra HTML tags
+  */
+  content: '';              /* required — makes the pseudo-element appear */
+  display: block;
+  width: 65px;
+  height: 20px;
+  background-color: #888894;    /* darker grey shelf */
+  border-radius: 3px;
+  margin: 12px auto 0;    /* auto on left/right = horizontally centred */
+}
+
+
+/* ----------------------------------------------------------------
+   FOOTER
+   id="footer" → #footer
+---------------------------------------------------------------- */
+#footer {
+  text-align: center;     /* centre the text */
+  padding: 20px;
+  font-size: 0.9rem;
+  color: var(--text-mid);
+  border-top: 1px solid #efefef;
+  /*
+    border-top: thickness  style  colour
+    Only the TOP border — separates footer from the main content
+  */
+  position: relative;
+  z-index: 1;
+}
+
+#footer strong {
+  /* <strong> inside #footer — uses the dark colour */
+  color: var(--text-dark);
+}
+
+
+/* ----------------------------------------------------------------
+   DOT GRID  (decorative corner dots)
+   id="dot-grid" → #dot-grid
+---------------------------------------------------------------- */
+#dot-grid {
+  position: fixed;
+  /*
+    position: fixed = stays in place even when scrolling
+    Like position: absolute but relative to the VIEWPORT (screen) not the parent
+  */
+  bottom: 55px;
+  right: 24px;
+  z-index: 0;   /* behind content */
+  pointer-events: none;
+  /* pointer-events: none = mouse clicks pass THROUGH this element (it's decoration only) */
+
+  display: grid;
+  grid-template-columns: repeat(4, 10px);
+  /*
+    display: grid = CSS Grid layout
+    grid-template-columns: repeat(4, 10px) = 4 columns, each 10px wide
+    The 12 <span> children fill left-to-right, top-to-bottom
+    = 4 columns × 3 rows
+  */
+  gap: 8px;   /* 8px space between each dot */
+}
+
+/* Each <span> inside #dot-grid becomes a dot */
+#dot-grid span {
+  /*
+    "parent child" selector = any <span> that is a CHILD of #dot-grid
+    This targets all 12 spans at once
+  */
+  display: block;
+  /*
+    <span> is inline by default — can't set width/height on inline elements
+    display: block lets us set width and height
+  */
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;           /* circle shape */
+  background-color: var(--dot-color);
+  opacity: 0.7;
+}
+
+
+/* ================================================================
+   ANIMATIONS  (@keyframes)
+
+   @keyframes defines a named animation sequence
+   from = start state (0%)
+   to   = end state   (100%)
+   You can also use percentages like 0% { } 50% { } 100% { }
+================================================================ */
+
+/* Slides + fades element in from ABOVE */
+@keyframes fadeDown {
+  from {
+    opacity: 0;                   /* fully invisible at start */
+    transform: translateY(-20px); /* starts 20px above its normal position */
+  }
+  to {
+    opacity: 1;                   /* fully visible at end */
+    transform: translateY(0);     /* back to normal position */
+  }
+}
+
+/* Slides + fades element in from BELOW */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);  /* starts 30px below normal position */
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* The blob gently "breathes" by changing its border-radius over time */
+@keyframes blobPulse {
+  from {
+    border-radius: 60% 40% 55% 45% / 50% 55% 45% 50%;
+  }
+  to {
+    border-radius: 45% 55% 40% 60% / 55% 45% 55% 45%;
+  }
+  /* With animation: infinite alternate, this bounces back and forth endlessly */
+}
+
+
+/* ================================================================
+   RESPONSIVE DESIGN  (@media queries)
+
+   @media queries let you apply different styles at different screen sizes
+   max-width: 900px = "apply these styles when screen is 900px wide or LESS"
+   This makes the layout work on tablets and phones
+================================================================ */
+
+@media (max-width: 900px) {
+
+  #navbar {
+    padding: 20px 30px;   /* less horizontal padding on smaller screens */
+  }
+
+  #hero {
+    flex-direction: column;
+    /*
+      flex-direction: column stacks the two columns VERTICALLY
+      Default is row (side by side)
+      On small screens we want them stacked
+    */
+    flex-direction: column-reverse;
+    /* column-reverse = illustration on TOP, text below (matches the original design feel) */
+    padding: 30px;
+    text-align: center;
+    gap: 20px;
+  }
+
+  #hero-left {
+    max-width: 100%;   /* allow text to use full width on mobile */
+  }
+
+  #hero-paragraph {
+    max-width: 100%;
+  }
+
+  #start-button {
+    margin: 0 auto;   /* auto left/right margin = horizontally centres a block element */
+  }
+
+  #hero-right {
+    min-height: 320px;
+    width: 100%;
+  }
+
+  #blob-shape {
+    width: 300px;
+    height: 280px;
+  }
+
+  #figure-image {
+    height: 300px;
+  }
+
+  #dot-grid {
+    display: none;   /* hide the dot grid on small screens to save space */
+  }
+
+  #nav-links {
+    gap: 20px;   /* smaller gap between nav links on mobile */
+  }
+}
+
+@media (max-width: 480px) {
+  /* Extra small screens (most phones) */
+
+  #navbar {
+    padding: 14px 18px;
+  }
+
+  #hero {
+    padding: 20px 18px;
+  }
+
+  .nav-link {
+    font-size: 0.82rem;   /* smaller text in nav for tiny screens */
+  }
+}
